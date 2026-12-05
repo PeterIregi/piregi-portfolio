@@ -207,6 +207,16 @@ Additional rules that fall out of PRD §7:
 - Session cookie: `httpOnly`, `Secure`, `SameSite=Lax`, 7-day expiry
   (Auth.js config in `src/lib/auth/`).
 
+**Row-level security.** Every table in the `public` schema has RLS enabled
+(`.enableRLS()` in `schema.ts`) and no policies. The app reads and writes
+through Drizzle over `DATABASE_URL` as the table owner, which bypasses RLS,
+so this changes nothing for the app. It closes Supabase's auto-generated
+PostgREST API instead: without it, the project's anon/authenticated keys can
+read, edit, and delete every row (Supabase advisory `rls_disabled_in_public`,
+#140). Do not add anon/authenticated policies for convenience; public reads
+stay in `queries/public.ts`. `pnpm db:check` fails if a new public table
+ships without RLS.
+
 ## 5. External integrations
 
 **Email (Resend).** All provider-specific code lives in

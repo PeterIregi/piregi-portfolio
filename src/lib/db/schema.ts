@@ -28,7 +28,7 @@ export const users = pgTable("users", {
   tokenVersion: integer("token_version").notNull().default(0),
   lastLogin: timestamp("last_login", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-});
+}).enableRLS();
 
 export const passwordResetTokens = pgTable("password_reset_tokens", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -38,7 +38,7 @@ export const passwordResetTokens = pgTable("password_reset_tokens", {
   tokenHash: text("token_hash").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true }),
-});
+}).enableRLS();
 
 export const projects = pgTable(
   "projects",
@@ -58,7 +58,7 @@ export const projects = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [check("projects_status", sql`${t.status} IN ('draft', 'published')`)]
-);
+).enableRLS();
 
 export const projectGallery = pgTable(
   "project_gallery",
@@ -72,7 +72,7 @@ export const projectGallery = pgTable(
     position: integer("position").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.projectId, t.mediaId] })]
-);
+).enableRLS();
 
 export const experiences = pgTable("experiences", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -83,14 +83,14 @@ export const experiences = pgTable("experiences", {
   description: text("description").notNull(),
   type: text("type").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
-});
+}).enableRLS();
 
 export const skills = pgTable("skills", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: text("name").notNull(),
   category: text("category").notNull(),
   proficiency: integer("proficiency"),
-});
+}).enableRLS();
 
 export const testimonials = pgTable("testimonials", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -100,7 +100,7 @@ export const testimonials = pgTable("testimonials", {
   quote: text("quote").notNull(),
   avatarMediaId: uuid("avatar_media_id").references(() => mediaAssets.id),
   sortOrder: integer("sort_order").notNull().default(0),
-});
+}).enableRLS();
 
 export const cvFiles = pgTable(
   "cv_files",
@@ -115,7 +115,7 @@ export const cvFiles = pgTable(
   (t) => [
     uniqueIndex("cv_files_one_active").on(t.isActive).where(sql`${t.isActive} = true`),
   ]
-);
+).enableRLS();
 
 export const contactSubmissions = pgTable(
   "contact_submissions",
@@ -128,7 +128,7 @@ export const contactSubmissions = pgTable(
     status: text("status").notNull().default("new"),
   },
   (t) => [check("contact_status", sql`${t.status} IN ('new', 'read', 'archived')`)]
-);
+).enableRLS();
 
 export const mediaAssets = pgTable("media_assets", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -145,12 +145,12 @@ export const mediaAssets = pgTable("media_assets", {
   width: integer("width"),
   height: integer("height"),
   uploadedAt: timestamp("uploaded_at", { withTimezone: true }).defaultNow().notNull(),
-});
+}).enableRLS();
 
 export const siteSettings = pgTable("site_settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").notNull(),
-});
+}).enableRLS();
 
 export const pageViews = pgTable(
   "page_views",
@@ -160,4 +160,4 @@ export const pageViews = pgTable(
     viewedAt: timestamp("viewed_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [index("page_views_path_time").on(t.path, t.viewedAt)]
-);
+).enableRLS();

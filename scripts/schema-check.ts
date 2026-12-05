@@ -101,6 +101,25 @@ async function main() {
     return;
   }
 
+  // The app talks to Postgres directly as the owner, so RLS is never part of
+  // its query path. It is here to close Supabase's auto-generated PostgREST
+  // API: with RLS on and no policies, the anon/authenticated keys read
+  // nothing and write nothing. A table added without it silently reopens
+  // that API (#140).
+  const tablesWithoutRls = (
+    await sql<{ tablename: string }[]>`
+      SELECT tablename FROM pg_tables
+      WHERE schemaname = 'public' AND NOT rowsecurity
+      ORDER BY tablename
+    `
+  ).map((r) => r.tablename);
+  for (const name of tablesWithoutRls) console.log(`      RLS disabled: ${name}`);
+  assert(
+    tablesWithoutRls.length === 0,
+    "all public tables have row level security enabled",
+    tablesWithoutRls.join(", ")
+  );
+
   // Querying the whole catalog at once keeps this to two round trips instead
   // of one per constraint.
   const liveConstraints = new Set<string>();
